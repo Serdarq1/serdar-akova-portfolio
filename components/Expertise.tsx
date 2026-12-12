@@ -54,7 +54,6 @@ export default function Expertise() {
   const rootRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
-  const totalSlides = items.length + 1;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -80,22 +79,21 @@ export default function Expertise() {
           },
         });
 
-        gsap.to(track, {
-          x: () => -totalScroll(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: root,
-            pin: true,
-            scrub: 1,
-            start: "top top",
-            end: () => `+=${totalScroll()}`,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const bar = progressRef.current;
-              if (bar) bar.style.width = `${self.progress * 100}%`;
+        // One timeline for slides and line, so the scrub smoothing can't split them.
+        gsap
+          .timeline({
+            defaults: { ease: "none", duration: 1 },
+            scrollTrigger: {
+              trigger: root,
+              pin: true,
+              scrub: 1,
+              start: "top top",
+              end: () => `+=${totalScroll()}`,
+              invalidateOnRefresh: true,
             },
-          },
-        });
+          })
+          .to(track, { x: () => -totalScroll() }, 0)
+          .fromTo(progressRef.current, { scaleX: 0 }, { scaleX: 1 }, 0);
       }, root);
       ScrollTrigger.refresh();
     }, 300);
@@ -113,14 +111,14 @@ export default function Expertise() {
     >
       <div
         ref={trackRef}
-        className="relative z-10 h-full flex flex-nowrap"
+        className="relative z-10 h-full pt-32 pb-10 flex flex-nowrap"
         style={{ width: `${(items.length + 1) * 100}vw` }}
       >
-        <div className="w-screen h-full shrink-0 flex flex-col items-start justify-center px-16 text-left">
+        <div className="w-screen h-full shrink-0 flex flex-col items-start justify-center px-6 md:px-16 text-left">
           <h2
             className="font-instrument-serif font-medium leading-[0.95]"
             style={{
-              fontSize: "clamp(3rem, 11vw, 12rem)",
+              fontSize: "clamp(3rem, min(11vw, 22vh), 12rem)",
               letterSpacing: "-0.04em",
             }}
           >
@@ -149,7 +147,7 @@ export default function Expertise() {
         {items.map((it, i) => (
           <div
             key={i}
-            className="w-screen h-full shrink-0 flex items-center px-16"
+            className="w-screen h-full shrink-0 flex items-center px-6 md:px-16"
           >
             <div className="max-w-3xl">
               <div className="flex items-center gap-4 mb-8">
@@ -157,7 +155,7 @@ export default function Expertise() {
                   <span className="w-6 h-6 block">{it.icon}</span>
                 </span>
                 <p className="font-manrope text-xs uppercase tracking-tight text-white/40">
-                  0{i + 1} / 0{totalSlides - 1}
+                  0{i + 1} / 0{items.length}
                 </p>
               </div>
               <h3 className="font-instrument-serif text-5xl md:text-7xl tracking-tight leading-[0.95]">
@@ -172,26 +170,22 @@ export default function Expertise() {
         ))}
       </div>
 
-      <div className="absolute top-55 left-0 right-0 z-20 px-16 flex items-center gap-8">
+      <div className="absolute top-28 left-0 right-0 z-20 px-6 md:px-16 flex items-center gap-8">
         <span className="font-manrope text-xs uppercase tracking-tight text-white/45 whitespace-nowrap">
           Expertise
         </span>
         <div className="relative flex-1 h-px bg-white/12">
-          {Array.from({ length: totalSlides - 1 }).map((_, i) => (
+          {items.map((_, i) => (
             <span
               key={i}
               className="absolute top-1/2 -translate-y-1/2 w-px h-2 bg-white/20"
-              style={{ left: `${((i + 1) / totalSlides) * 100}%` }}
+              style={{ left: `${((i + 1) / items.length) * 100}%` }}
             />
           ))}
           <div
             ref={progressRef}
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-[2px] bg-white"
-            style={{
-              width: "0%",
-              boxShadow:
-                "0 0 8px rgba(255,255,255,0.85), 0 0 18px rgba(255,255,255,0.45), 0 0 32px rgba(255,255,255,0.2)",
-            }}
+            className="absolute left-0 top-0 h-px w-full origin-left bg-white"
+            style={{ transform: "scaleX(0)" }}
           />
         </div>
       </div>
