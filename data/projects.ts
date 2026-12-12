@@ -94,15 +94,6 @@ export const projects: Project[] = [
           { type: "image", src: "/amble_widgets.jpg", alt: "Amble home screen widgets" },
         ],
       },
-      {
-        kind: "facts",
-        title: "Built and Marketed by One Person",
-        items: [
-          { value: "15", label: "screens of onboarding, shaped by teardowns of competing apps" },
-          { value: "3", label: "TikTok accounts running faceless slideshow ads, with hook-first copy on every slide" },
-          { value: "100%", label: "of ad scenes generated with AI image models, using Higgsfield and GPT Image" },
-        ],
-      },
     ],
   },
   {
@@ -448,18 +439,6 @@ export const projects: Project[] = [
     intro:
       "I plan, launch and optimize Meta campaigns, and I usually produce the creative too. For stores that means lower cost per purchase through A/B testing, lookalikes and retargeting. For salons and cafes it means booked appointments and nearby customers.",
     sections: [
-      {
-        kind: "facts",
-        title: "Selected Campaign Results",
-        items: [
-          { value: "9.62", label: "purchase ROAS on an e-commerce campaign, at $1.67 per purchase" },
-          { value: "7.08", label: "purchase ROAS on a second campaign, at $0.22 per add to cart" },
-          { value: "43%", label: "lower cost per add to cart than similar ad sets" },
-          { value: "$1.40", label: "per conversation started for Becca Beauty" },
-          { value: "$2.25", label: "per conversation started for Eylül Beauty" },
-          { value: "$2.76", label: "per conversation started for Ceren Ayhan Beauty" },
-        ],
-      },
       {
         kind: "textImage",
         title: "Measured Before It Scales",

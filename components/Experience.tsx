@@ -31,48 +31,6 @@ const roles = [
   },
 ];
 
-const clients = [
-  "Shining Brows",
-  "Dulima Partners",
-  "Becca Beauty",
-  "Ceren Ayhan Beauty",
-  "Eylül Beauty",
-  "My Lamination",
-  "Mojo Nail Beauty",
-  "İlge's Beauty Center",
-  "Resmo Roasting",
-  "Pizzeria Rosmarino",
-  "Lesin Studio",
-  "Starmie Underwear",
-  "Sol Express",
-  "Lethe Studios",
-];
-
-const details = [
-  {
-    title: "Education",
-    items: [
-      "BSc Computer Science, University of the People (ongoing)",
-      "Management Information Systems, Anadolu University (ongoing)",
-      "Web Design & Coding, Anadolu University",
-    ],
-  },
-  {
-    title: "Courses",
-    items: [
-      "Harvard CS50",
-      "Princeton Algorithms I & II",
-      "Meta Front-End Developer",
-      "Google Digital Marketing",
-      "100 Days of Python",
-    ],
-  },
-  {
-    title: "Languages",
-    items: ["Turkish (native)", "English (fluent)", "German (beginner)"],
-  },
-];
-
 export default function Experience() {
   return (
     <section
@@ -104,32 +62,6 @@ export default function Experience() {
           </li>
         ))}
       </ul>
-
-      <div className="border-t border-black/15 pt-12 md:pt-16 mt-4">
-        <h3 className="font-manrope text-sm text-black/60 tracking-tight mb-6">
-          Brands I&apos;ve worked with
-        </h3>
-        <ul className="flex flex-wrap gap-x-6 md:gap-x-10 gap-y-2 md:gap-y-3 font-instrument-serif text-2xl md:text-4xl tracking-[-0.02em]">
-          {clients.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 mt-16 md:mt-24">
-        {details.map((d) => (
-          <div key={d.title}>
-            <h3 className="font-instrument-serif text-2xl md:text-3xl tracking-[-0.02em] mb-4">
-              {d.title}
-            </h3>
-            <ul className="space-y-2 font-manrope text-base leading-relaxed text-black/75 tracking-tight">
-              {d.items.map((i) => (
-                <li key={i}>{i}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
