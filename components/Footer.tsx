@@ -7,12 +7,13 @@ const navLinks = [
   { label: "Home", href: "#top" },
   { label: "About", href: "#about" },
   { label: "Works", href: "#all-work" },
+  { label: "Experience", href: "#experience" },
   { label: "Contact", href: "mailto:serdar.akova5@gmail.com" },
 ];
 
 const externalLinks = [
-  { label: "LinkedIn", href: "https://linkedin.com/" },
-  { label: "GitHub", href: "https://github.com/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/serdar-akova-aa5179296/" },
+  { label: "GitHub", href: "https://github.com/Serdarq1" },
 ];
 
 const FooterLink = ({

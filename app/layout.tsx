@@ -15,14 +15,14 @@ const instrumentSerif = localFont({
 
 const manrope = Manrope({
   variable: "--font-manrope",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Serdar Akova Portfolio",
+  title: "Serdar Akova — Product Builder & Growth Marketer",
   description:
-    "Building stunning, purposeful & scalable products.",
+    "I design and build apps, websites and SaaS platforms, and run the content, ads and shoots that grow them.",
 };
 
 export default function RootLayout({

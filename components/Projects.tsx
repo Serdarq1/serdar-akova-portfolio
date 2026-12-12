@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CursorTooltip from "./CursorTooltip";
 import Image from "next/image";
+import Link from "next/link";
 
 const Placeholder = ({ label, accent }: { label: string; accent: string }) => (
   <div className="w-full h-full flex items-center justify-center" style={{ background: accent }}>
@@ -69,21 +70,21 @@ export default function Projects() {
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 w-full">
           <div className="project-card relative overflow-hidden rounded-3xl shadow-2xl shadow-black/10 h-[70vh] md:h-[80vh] cursor-pointer bg-[#f4f1ea]">
-            <a href="https://serdar-akova-portfolio.vercel.app/work/shining-brows-app">
+            <Link href="/work/amble">
               <Image
-              src="/shiningbrows_app_mainscreen.png"
-              alt="Shining Brows App"
+              src="/amble_day.jpg"
+              alt="Amble, an iPhone and Apple Watch app"
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover object-top"
               priority
             />
-            </a>
+            </Link>
           </div>
 
           <div className="flex flex-col gap-6 md:gap-8 h-[70vh] md:h-[80vh]">
             <div className="project-card relative overflow-hidden rounded-3xl shadow-2xl shadow-black/10 flex-1 cursor-pointer">
-              <a href="https://serdar-akova-portfolio.vercel.app/work/velora">
+              <Link href="/work/velora">
                 <Image
                 src="/velora_calendar.png"
                 alt="Velora"
@@ -92,19 +93,19 @@ export default function Projects() {
                 className="object-cover object-top"
                 priority
               />
-              </a>
+              </Link>
             </div>
             <div className="project-card relative overflow-hidden rounded-3xl shadow-2xl shadow-black/10 flex-1 cursor-pointer">
-              <a href="https://serdar-akova-portfolio.vercel.app/work/shining-brows-website">
+              <Link href="/work/photo-video">
                 <Image
-                src="/shiningbrows_website_hero.png"
-                alt="Shining Brows Website"
+                src="/photo_hero.jpg"
+                alt="Photo and video work"
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover object-top"
                 priority
               />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

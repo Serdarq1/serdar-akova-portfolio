@@ -194,18 +194,18 @@ export default function Hero() {
         <span className="block overflow-hidden pb-[0.08em]">
           <span className="hero-word inline-block will-change-transform">
             <em className="italic font-light pr-[0.05em]">&amp;</em>{" "}
-            <span className="italic font-normal pr-[0.02em]">W</span>eb
-            Developer
+            <span className="italic font-normal pr-[0.02em]">G</span>rowth
+            Marketer
           </span>
         </span>
       </h1>
 
       <p className="hero-desc font-manrope mt-8 md:mt-10 max-w-2xl text-center text-black tracking-tight text-lg md:text-xl leading-snug px-4">
-        who builds websites that last and products that become valuable.
+        who builds digital products, then gets people to use them.
       </p>
 
       <p className="hero-bio font-manrope mt-5 max-w-xl text-center text-black tracking-tight text-sm md:text-base leading-relaxed px-6">
-        A web developer and designer specializing in premium visual storytelling. I create highly polished, scroll-driven galleries and digital spaces that showcase high-end work with total restraint and elegance.
+        I design and code apps, websites and SaaS platforms, and I run the content, ads and shoots that grow them. Founder of Amble, live on the App Store, and Velora, a platform for salons.
       </p>
 
       <div className="hero-icons mt-8 md:mt-10 flex items-center gap-5 md:gap-6">

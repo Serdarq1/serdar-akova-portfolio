@@ -6,31 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const items = [
   {
-    title: "Website Design",
-    body: "Brand-led websites engineered for clarity, speed, and a premium feel. Custom typography, scroll-linked motion, and meticulous attention to layout and white space. Every detail tuned to read as high-end across every breakpoint.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M3 9h18" />
-        <circle cx="6" cy="6.5" r="0.6" fill="currentColor" />
-        <circle cx="8.5" cy="6.5" r="0.6" fill="currentColor" />
-        <circle cx="11" cy="6.5" r="0.6" fill="currentColor" />
-      </svg>
-    ),
-  },
-  {
-    title: "Product Development & Design",
-    body: "End-to-end product systems from concept through shipping code. Multi-tenant architecture, role-based access, real-time features, and subscription billing. Built so the product feels handcrafted at scale and holds up under real usage from real customers.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="4" y="4" width="11" height="11" rx="2" />
-        <rect x="9" y="9" width="11" height="11" rx="2" />
-      </svg>
-    ),
-  },
-  {
-    title: "Full Stack Development",
-    body: "Next.js, TypeScript, Python, and modern infrastructure for high-performance products. Auth, payments, databases, and APIs wired with the same care given to the front end. Fast, reliable, and built to age well.",
+    title: "App & Web Development",
+    body: "iOS and Apple Watch apps in Swift, and web platforms in Next.js, TypeScript and Python. I handle the design, code, auth, payments and launch. Amble is live on the App Store, and Velora is used by multiple paying salons.",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 6l-5 6 5 6" />
@@ -39,8 +16,8 @@ const items = [
     ),
   },
   {
-    title: "Social Media Management",
-    body: "Cohesive visual identity, editorial content systems, and data-driven growth strategy for brands that want to compound. From content calendars and ad creatives to Meta Ads campaigns. Grew a single account from 700K to 11M monthly reach in three months.",
+    title: "Social Media & Paid Ads",
+    body: "Organic growth and Meta Ads run from the same data. I grew an Instagram page from 700K to 11M monthly views in three months, and I manage campaigns for e-commerce brands, beauty salons and cafes, from tracking setup to weekly reporting.",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="6" cy="6" r="2" />
@@ -49,6 +26,25 @@ const items = [
         <path d="M7.5 7.5L11 16.5" />
         <path d="M16.5 7.5L13 16.5" />
         <path d="M8 6h8" />
+      </svg>
+    ),
+  },
+  {
+    title: "Content Production",
+    body: "On-location photo and video shoots, short-form editing, color and ad creatives. I write hook-first scripts and cut fast in Premiere Pro and CapCut, with AI image tools to test more variations every week.",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+        <circle cx="12" cy="13" r="3.2" />
+      </svg>
+    ),
+  },
+  {
+    title: "AI Workflows & Analytics",
+    body: "Automations that take routine work off a small team. Claude, Slack, Sentry, PostHog, n8n and the OpenAI API connected into systems that triage bugs, draft support replies and report on what users do.",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
       </svg>
     ),
   },
@@ -133,7 +129,7 @@ export default function Expertise() {
             <span className="italic font-normal pr-[0.02em]">D</span>o
           </h2>
           <p className="mt-10 font-manrope text-base md:text-lg text-white/65 tracking-tight max-w-2xl leading-relaxed">
-            Over the past few years I've shipped production-ready marketing websites, a live multi-tenant SaaS platform, and end-to-end product systems for clients across beauty and tech. I work across the full stack, from animated interfaces and design systems to APIs, auth, and subscription billing, pairing a clean, conversion-focused aesthetic with engineering that's already serving real paying customers.
+            I work on both halves of a product: making it, and making people care about it. Over the past few years I&apos;ve launched my own iOS app and SaaS platform, built websites and portals for clients, and run social media, ads and shoots for more than a dozen brands.
           </p>
           <span className="mt-12 inline-flex items-center gap-3 font-manrope text-xs tracking-tight text-white/40">
             <svg

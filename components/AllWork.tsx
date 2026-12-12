@@ -15,65 +15,84 @@ type Card = {
   accent: string;
 };
 
-const cards: Card[] = [
+const groups: { title: string; cards: Card[] }[] = [
   {
-    slug: "shining-brows-website",
-    label: "Shining Brows Website",
-    tags: ["Next.js", "Tailwind", "Three.js", "GSAP", "Lenis"],
-    image: "/shiningbrows_website_hero.png",
-    accent: "linear-gradient(135deg,#e6dccd,#c8b89e)",
-  },
-  {
-    slug: "shining-brows-app",
-    label: "Shining Brows App",
-    tags: ["Mobile-first PWA", "Flask", "JavaScript", "HTML", "CSS", "Tailwind"],
-    image: "/sb_expert_app_home.png",
-    accent: "linear-gradient(135deg,#d8cdb8,#b59f7e)",
-  },
-  {
-    slug: "velora",
-    label: "Velora",
-    tags: [
-      "Next.js",
-      "TypeScript",
-      "FastAPI",
-      "Python",
-      "Supabase",
-      "Clerk",
-      "Iyzico",
-      "Tailwind",
-      "Framer Motion",
+    title: "Products & Websites",
+    cards: [
+      {
+        slug: "amble",
+        label: "Amble",
+        tags: ["iOS", "Apple Watch", "SwiftUI", "HealthKit", "StoreKit 2", "Live on the App Store"],
+        image: "/amble_day.jpg",
+        accent: "linear-gradient(135deg,#dff5f5,#a9dcdc)",
+      },
+      {
+        slug: "velora",
+        label: "Velora",
+        tags: ["SaaS", "Next.js", "TypeScript", "FastAPI", "Supabase", "Clerk", "iyzico"],
+        image: "/velora_home.png",
+        accent: "linear-gradient(135deg,#cdd6ff,#a4b3ff)",
+      },
+      {
+        slug: "shining-brows-website",
+        label: "Shining Brows Website",
+        tags: ["Next.js", "Tailwind", "Three.js", "GSAP", "Lenis"],
+        image: "/shiningbrows_website_hero.png",
+        accent: "linear-gradient(135deg,#e6dccd,#c8b89e)",
+      },
+      {
+        slug: "shining-brows-app",
+        label: "Shining Brows App",
+        tags: ["Mobile-first PWA", "Flask", "JavaScript", "Supabase", "Twilio Video"],
+        image: "/sb_expert_app_home.png",
+        accent: "linear-gradient(135deg,#d8cdb8,#b59f7e)",
+      },
+      {
+        slug: "eymen-karadeniz-portfolio",
+        label: "Eymen Karadeniz Portfolio",
+        tags: ["JavaScript", "Three.js", "GSAP", "Lenis", "Framer Motion"],
+        image: "/eymen_hero.png",
+        accent: "linear-gradient(135deg,#dfe7df,#b0c1b0)",
+      },
     ],
-    image: "/velora_home.png",
-    accent: "linear-gradient(135deg,#cdd6ff,#a4b3ff)",
   },
   {
-    slug: "eymen-karadeniz-portfolio",
-    label: "Eymen Karadeniz Portfolio",
-    tags: [
-      "JavaScript",
-      "HTML",
-      "CSS",
-      "Three.js",
-      "GSAP",
-      "Lenis",
-      "Framer Motion",
+    title: "Growth & Creative",
+    cards: [
+      {
+        slug: "social-media-growth",
+        label: "Social Media Growth",
+        tags: [
+          "700K → 11M monthly views",
+          "Instagram 118K → 150K",
+          "TikTok 0 → 49.4K",
+          "Fully organic",
+        ],
+        dualImages: ["/ig_followers.png", "/tiktok_followers.png"],
+        accent: "linear-gradient(135deg,#f3d6e0,#dca0b8)",
+      },
+      {
+        slug: "paid-ads",
+        label: "Paid Ads",
+        tags: ["Meta Ads", "9.62 ROAS", "Pixel & CAPI", "E-commerce", "Salons", "Cafes"],
+        image: "/becca_feed.jpg",
+        accent: "linear-gradient(135deg,#d9d2cc,#a89a90)",
+      },
+      {
+        slug: "photo-video",
+        label: "Photo & Video",
+        tags: ["Photography", "Video", "Editing", "Color", "Reels"],
+        image: "/sb_photo_hand.jpg",
+        accent: "linear-gradient(135deg,#efe9e4,#cfc3ba)",
+      },
+      {
+        slug: "ai-workflows",
+        label: "AI Workflows",
+        tags: ["Claude", "Slack", "Sentry", "PostHog", "Gmail", "GitHub"],
+        image: "/amble_slack_triage.jpg",
+        accent: "linear-gradient(135deg,#5b2a63,#2b1030)",
+      },
     ],
-    image: "/eymen_hero.png",
-    accent: "linear-gradient(135deg,#dfe7df,#b0c1b0)",
-  },
-  {
-    slug: "social-media-growth",
-    label: "Social Media Growth",
-    tags: [
-      "TikTok 0 → 51K",
-      "11M reach in 3 months",
-      "Instagram 118K → 152K",
-      "Reach 700K → 11M",
-      "Fully organic",
-    ],
-    dualImages: ["/ig_followers.png", "/tiktok_followers.png"],
-    accent: "linear-gradient(135deg,#f3d6e0,#dca0b8)",
   },
 ];
 
@@ -154,20 +173,25 @@ export default function AllWork() {
       </div>
 
       <div className="px-12 pb-32">
-        <div className="flex items-end justify-between mb-10">
-          <h3 className="font-manrope uppercase tracking-tight text-sm text-black/60">
+        <div className="flex items-end justify-between gap-8 mb-10">
+          <h3 className="font-manrope uppercase tracking-tight text-sm text-black/60 shrink-0">
             All Work
           </h3>
           <p className="font-instrument-serif max-w-md text-black/75 text-lg leading-relaxed tracking-tight">
-            A selection of recent products, editorial sites, 3D experiences, and
-            growth campaigns. Design, engineering, and brand built end-to-end.
+            Products I built, brands I helped grow, and the content and systems
+            behind both.
           </p>
         </div>
 
+        {groups.map((g) => (
+        <div key={g.title} className="mb-16 last:mb-0">
+        <h4 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] mb-6">
+          {g.title}
+        </h4>
         <div className="grid grid-cols-1 gap-4 md:flex md:flex-row md:gap-4 md:w-full md:h-[60vh]">
-          {cards.map((c, i) => (
+          {g.cards.map((c) => (
             <Link
-              key={i}
+              key={c.slug}
               href={`/work/${c.slug}`}
               className="allwork-card group relative rounded-[2rem] overflow-hidden cursor-pointer h-[55vh] md:h-auto md:flex-1 block"
               style={{
@@ -225,6 +249,8 @@ export default function AllWork() {
             </Link>
           ))}
         </div>
+        </div>
+        ))}
       </div>
 
       <CursorTooltip targetSelector=".allwork-card" />

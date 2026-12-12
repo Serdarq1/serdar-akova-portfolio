@@ -90,6 +90,7 @@ export default function Navbar() {
           {[
             { label: "About", href: "#about" },
             { label: "Projects", href: "#all-work" },
+            { label: "Experience", href: "#experience" },
           ].map((link) => (
             <a
               key={link.label}

@@ -152,6 +152,58 @@ const renderSection = (section: Section, i: number) => {
         </section>
       );
 
+    case "gallery":
+      return (
+        <section key={i} className="project-section px-4 md:px-12">
+          {section.title && (
+            <h3 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05] mb-6 md:mb-8 text-black">
+              {section.title}
+            </h3>
+          )}
+          <div
+            className={`grid gap-4 md:gap-6 ${
+              section.items.length === 4
+                ? "grid-cols-2 lg:grid-cols-4"
+                : section.items.length === 3
+                  ? "grid-cols-1 sm:grid-cols-3"
+                  : "grid-cols-1 sm:grid-cols-2"
+            }`}
+          >
+            {section.items.map((m) => (
+              <Card
+                key={m.src}
+                media={m}
+                className={
+                  m.src.startsWith("/amble_") ? "aspect-[1206/2622]" : "aspect-[4/5]"
+                }
+                sizes="(min-width:640px) 50vw, 100vw"
+              />
+            ))}
+          </div>
+        </section>
+      );
+
+    case "facts":
+      return (
+        <section key={i} className="project-section px-4 md:px-12">
+          <h3 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05] mb-8 md:mb-12 text-black">
+            {section.title}
+          </h3>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 md:gap-y-14">
+            {section.items.map((f) => (
+              <div key={f.value} className="flex flex-col border-t border-black/15 pt-5">
+                <dt className="order-2 mt-3 max-w-xs font-manrope text-base leading-relaxed text-black/70 tracking-tight">
+                  {f.label}
+                </dt>
+                <dd className="order-1 font-instrument-serif text-4xl md:text-6xl tracking-[-0.03em] leading-none text-black">
+                  {f.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      );
+
     case "twoTopOneBottom":
       return (
         <section key={i} className="project-section grid gap-4 md:gap-6 px-4 md:px-12">

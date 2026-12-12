@@ -63,9 +63,9 @@ export default function About() {
   }, []);
 
   const primary =
-    "I'm Serdar Akova, a web developer and digital designer crafting fast, scalable, and immersive digital experiences that merge a minimal, luxury aesthetic with engineering precision.";
+    "I'm Serdar Akova, a product builder and growth marketer. I take ideas from first sketch to shipped product, then write, shoot and run the campaigns that bring people to them.";
   const secondary =
-    "I specialize in high-end projects, editorial layouts, and interactive 3D web experiences using technologies like Next.js, TypeScript, Tailwind CSS, and Three.js.";
+    "I built Amble and Velora on my own, from code to launch. For clients, I have grown an Instagram page from 700K to 11M monthly views, managed Meta Ads and produced the photo and video behind them.";
 
   const splitWords = (s: string) =>
     s.split(" ").map((w, i) => (
