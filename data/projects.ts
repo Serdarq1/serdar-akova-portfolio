@@ -2,33 +2,25 @@ export type Media = {
   type: "image" | "video";
   src: string;
   alt?: string;
-  fit?: "cover" | "contain";
+  /**
+   * How the file sits on the project's tint. Default: fills the tile.
+   * phone / screen: whole screenshot, centered. bleed: large, running off the
+   * bottom right. blend: the file's own background matches the tint.
+   */
+  frame?: "phone" | "screen" | "bleed" | "blend";
+  /** width / height, when it isn't the frame's usual one */
+  ratio?: number;
+  /** object-position when the file is cropped */
+  position?: string;
 };
 
 export type Section =
-  | { kind: "fullscreen"; media: Media }
+  /** 1 item = full width, 2 = halves, 3 = thirds, 4 = quarters */
+  | { kind: "row"; title?: string; items: Media[] }
   | {
-      kind: "leftBigRightStack";
-      left: Media;
-      right: [Media, Media];
+      kind: "highlights";
+      items: { title: string; body: string; media: Media }[];
     }
-  | {
-      kind: "fourGrid";
-      items: [Media, Media, Media, Media];
-    }
-  | {
-      kind: "textImage";
-      title: string;
-      body: string;
-      media: Media;
-      reversed?: boolean;
-    }
-  | {
-      kind: "twoTopOneBottom";
-      top: [Media, Media];
-      bottom: Media;
-    }
-  | { kind: "gallery"; title?: string; items: Media[] }
   | {
       kind: "facts";
       title: string;
@@ -39,7 +31,13 @@ export type Project = {
   slug: string;
   title: string;
   tagline: string;
-  hero: Media;
+  group: "Products & websites" | "Growth & creative";
+  /** panel color behind the title and framed screenshots */
+  tint: string;
+  /** light text on a dark tint */
+  dark?: boolean;
+  cover: Media[];
+  coverHover: Media;
   date: string;
   location: string;
   services: string[];
@@ -49,12 +47,30 @@ export type Project = {
   sections: Section[];
 };
 
+const img = (src: string, alt: string, opts?: Partial<Media>): Media => ({
+  type: "image",
+  src,
+  alt,
+  ...opts,
+});
+const vid = (src: string, alt: string, opts?: Partial<Media>): Media => ({
+  type: "video",
+  src,
+  alt,
+  ...opts,
+});
+
 export const projects: Project[] = [
   {
     slug: "amble",
     title: "Amble",
     tagline: "A walking companion for iPhone and Apple Watch.",
-    hero: { type: "image", src: "/amble_hero.jpg", alt: "Amble's heart mascot walking through a park" },
+    group: "Products & websites",
+    tint: "#dff8f4",
+    cover: [
+      img("/amble_day.jpg", "Amble home screen with the mascot and daily steps", { frame: "blend" }),
+    ],
+    coverHover: img("/amble_hero.jpg", "Amble's heart mascot walking through a park", { position: "62% 50%" }),
     date: "2026 — Present",
     location: "Worldwide, App Store",
     services: [
@@ -72,26 +88,36 @@ export const projects: Project[] = [
       "A gamified wellness app where a heart mascot reacts to your steps, sleep and recovery through Apple Health. No manual logging and no ads. I designed, built and launched it end to end, and I run its growth myself.",
     sections: [
       {
-        kind: "gallery",
+        kind: "row",
         items: [
-          { type: "image", src: "/amble_day.jpg", alt: "Amble home screen with the mascot and daily steps" },
-          { type: "image", src: "/amble_sleep.jpg", alt: "Amble sleep tracking screen" },
-          { type: "image", src: "/amble_effort.jpg", alt: "Amble workout detail with heart rate zones" },
-          { type: "image", src: "/amble_together.jpg", alt: "Amble challenges and leaderboard" },
+          img("/amble_hero.jpg", "Amble's heart mascot walking through a park", { ratio: 2.33 }),
         ],
       },
       {
-        kind: "textImage",
-        title: "A Mascot You Want to Walk For",
-        body: "Moving earns coins, and coins dress up your heart. Behind the mascot is HealthKit sleep and HRV scoring that compares you with your own usual. Every character asset went through my own pipeline: AI-generated parts, vectorized in Illustrator and animated in Rive.",
-        media: { type: "image", src: "/amble_wins.jpg", alt: "Amble's mascot celebrating small wins" },
+        kind: "row",
+        items: [
+          img("/amble_day.jpg", "Amble home screen with the mascot and daily steps", { frame: "blend" }),
+          img("/amble_sleep.jpg", "Amble sleep tracking screen", { frame: "blend" }),
+          img("/amble_effort.jpg", "Amble workout detail with heart rate zones", { frame: "blend" }),
+          img("/amble_together.jpg", "Amble challenges and leaderboard", { frame: "blend" }),
+        ],
       },
       {
-        kind: "gallery",
+        kind: "highlights",
         items: [
-          { type: "image", src: "/amble_watch.jpg", alt: "Amble daily overview on Apple Watch" },
-          { type: "image", src: "/amble_watch_workout.jpg", alt: "Amble live workout on Apple Watch" },
-          { type: "image", src: "/amble_widgets.jpg", alt: "Amble home screen widgets" },
+          {
+            title: "A Mascot You Want to Walk For",
+            body: "Moving earns coins, and coins dress up your heart. Behind the mascot is HealthKit sleep and HRV scoring that compares you with your own usual. Every character asset went through my own pipeline: AI-generated parts, vectorized in Illustrator and animated in Rive.",
+            media: img("/amble_wins.jpg", "Amble's mascot celebrating small wins", { position: "58% 50%" }),
+          },
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/amble_watch.jpg", "Amble daily overview on Apple Watch", { frame: "blend" }),
+          img("/amble_watch_workout.jpg", "Amble live workout on Apple Watch", { frame: "blend" }),
+          img("/amble_widgets.jpg", "Amble home screen widgets", { frame: "blend" }),
         ],
       },
     ],
@@ -100,7 +126,13 @@ export const projects: Project[] = [
     slug: "shining-brows-website",
     title: "Shining Brows Website",
     tagline: "A 3D-driven website for a beauty academy.",
-    hero: { type: "image", src: "/sb_hero.png", alt: "Shining Brows hero" },
+    group: "Products & websites",
+    tint: "#17120c",
+    dark: true,
+    cover: [
+      img("/sb_hero.png", "Shining Brows website hero"),
+    ],
+    coverHover: img("/sb_workshops.png", "Workshops page"),
     date: "2024 — Present",
     location: "Türkiye",
     services: ["Brand Design", "UI Design", "Three.js", "Development"],
@@ -109,252 +141,108 @@ export const projects: Project[] = [
       "A 3D-driven editorial site that pulls a beauty academy out of the generic template trap and into a premium, crafted feel — built with Next.js, Three.js, GSAP, and Lenis.",
     sections: [
       {
-        kind: "fullscreen",
-        media: { type: "video", src: "/sb_gallery_animation.mov" },
-      },
-      {
-        kind: "leftBigRightStack",
-        left: {
-          type: "image",
-          src: "/sb_product_gallery_mobile.png",
-          alt: "Mobile product gallery",
-        },
-        right: [
-          { type: "image", src: "/sb_workshops.png", alt: "Workshops" },
-          { type: "video", src: "/sb_hero.mov", alt: "Ranks" },
+        kind: "row",
+        items: [
+          vid("/sb_hero.mp4", "Scrolling through the Shining Brows homepage"),
         ],
       },
       {
-        kind: "textImage",
-        title: "A 3D Gallery That Sells",
-        body: "Built with Three.js and tuned to feel weightless, the product gallery turns a static catalogue into a tactile showroom. Scroll-linked motion, careful materials, and meticulous easing make every interaction feel native and considered.",
-        media: {
-          type: "video",
-          src: "/sb_product_gallery_animation.mov",
-        },
-      },
-      {
-        kind: "twoTopOneBottom",
-        top: [
-          { type: "image", src: "/sb_expert_map.png", alt: "Expert map" },
-          {
-            type: "video",
-            src: "/sb_hybrid_remover_animation.mov",
-            alt: "Hybrid Remover",
-          },
-        ],
-        bottom: { type: "image", src: "/sb_workshops.png", alt: "Workshops" },
-      },
-      {
-        kind: "textImage",
-        title: "Editorial, Not Template",
-        body: "Typography, grid, and white space are treated like ingredients in a print magazine — bespoke rather than borrowed. Every breakpoint was tuned by hand to keep the rhythm intact from 320px to ultrawide.",
-        media: { type: "video", src: "/sb_hero.mov", alt: "Hero" },
-        reversed: true,
-      },
-    ],
-  },
-  {
-    slug: "shining-brows-app",
-    title: "Shining Brows App",
-    tagline: "A mobile-first PWA for the academy ecosystem.",
-    hero: {
-      type: "image",
-      src: "/shiningbrows_app_mainscreen.png",
-      alt: "Shining Brows app main screen",
-      fit: "contain",
-    },
-    date: "2024 — Present",
-    location: "Türkiye",
-    services: ["Mobile-first PWA", "Flask", "JavaScript", "Supabase", "Twilio Video"],
-    website: "https://apps.apple.com/tr/app/shining-brows-expert-portal/id6758101995",
-    websiteLabel: "Visit App",
-    intro:
-      "A mobile-first PWA built on Flask + vanilla JS that gives experts, students, and academy admins one shared surface — fast, offline-tolerant, and installable.",
-    sections: [
-      {
-        kind: "fullscreen",
-        media: {
-          type: "image",
-          src: "/shiningbrows_app_mainscreen.png",
-          alt: "Main screen",
-          fit: "contain",
-        },
-      },
-      {
-        kind: "fourGrid",
+        kind: "highlights",
         items: [
           {
-            type: "image",
-            src: "/sb_app_expert_feed.png",
-            alt: "Expert feed",
-            fit: "contain",
+            title: "A 3D Gallery That Sells",
+            body: "Built with Three.js and tuned to feel weightless, the product gallery turns a static catalogue into a tactile showroom. Scroll-linked motion, careful materials, and meticulous easing make every interaction feel native and considered.",
+            media: vid("/sb_product_gallery_animation.mp4", "3D product gallery"),
           },
           {
-            type: "image",
-            src: "/sb_app_products.png",
-            alt: "Products",
-            fit: "contain",
-          },
-          {
-            type: "image",
-            src: "/sb_app_media.png",
-            alt: "Media",
-            fit: "contain",
-          },
-          {
-            type: "image",
-            src: "/sb_app_world.png",
-            alt: "World",
-            fit: "contain",
+            title: "Editorial, Not Template",
+            body: "Typography, grid, and white space are treated like ingredients in a print magazine — bespoke rather than borrowed. Every breakpoint was tuned by hand to keep the rhythm intact from 320px to ultrawide.",
+            media: img("/sb_workshops.png", "Workshops page"),
           },
         ],
       },
       {
-        kind: "textImage",
-        title: "Live Workshops, Built In",
-        body: "Experts join live video workshops without leaving the app. I built the system on Twilio Video, with host and participant roles, live attendance tracking, webhook-driven rooms and Krisp noise cancellation. Internal dashboards manage content, media and access.",
-        media: {
-          type: "image",
-          src: "/sb_app_media.png",
-          alt: "Media library",
-          fit: "contain",
-        },
-        reversed: true,
+        kind: "row",
+        items: [
+          vid("/sb_gallery_animation.mp4", "Gallery animation"),
+        ],
       },
       {
-        kind: "textImage",
-        title: "One App, Three Roles",
-        body: "Experts, students, and admins each get a different home — but the underlying surface is one PWA. Role-aware navigation, shared design tokens, and a tiny Flask backend keep everything moving at native speed.",
-        media: {
-          type: "image",
-          src: "/sb_expert_app_home.png",
-          alt: "Expert home",
-          fit: "contain",
-        },
+        kind: "row",
+        items: [
+          img("/sb_product_gallery_mobile.png", "Product gallery on a phone", { frame: "phone" }),
+          img("/sb_ranks_mobile.png", "Academy ranks on a phone", { frame: "phone" }),
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          vid("/sb_hybrid_remover_animation.mp4", "Hybrid Remover product page"),
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/sb_expert_map.png", "Expert map"),
+        ],
       },
     ],
   },
   {
-    slug: "velora",
-    title: "Velora",
-    tagline: "A SaaS platform for salons.",
-    hero: { type: "image", src: "/velora_home.png", alt: "Velora dashboard" },
-    date: "2026 — Present",
-    location: "Türkiye",
-    services: [
-      "Founder & Product Engineer",
-      "Next.js",
-      "FastAPI",
-      "Supabase",
-      "Payments",
-      "iOS & Android",
+    slug: "photo-video",
+    title: "Photo & Video",
+    tagline: "Shoots and edits for beauty, food and coffee brands.",
+    group: "Growth & creative",
+    tint: "#f1dcd6",
+    cover: [
+      img("/sb_photo_hand.jpg", "Hands holding a Shining Brows care cream jar"),
     ],
-    website: "https://dashboard.veloraappy.com",
+    coverHover: img("/resmo_spoon.jpg", "Hand holding a spoonful of cake"),
+    date: "2023 — Present",
+    location: "Türkiye",
+    services: ["Photography", "Videography", "Editing & Color", "Short-form Reels", "Ad Creatives"],
     intro:
-      "A multi-tenant SaaS that replaces the messaging apps, paper notes and spreadsheets salon teams juggle every day. Multiple paying businesses use it. I design, build and maintain it solo, on the web, iOS and Android.",
+      "I plan and lead on-location shoots for products, menus, treatments and spaces, then edit and color-grade them into ad creatives and short-form Reels.",
     sections: [
       {
-        kind: "fullscreen",
-        media: { type: "image", src: "/velora_calendar.png", alt: "Calendar" },
-      },
-      {
-        kind: "leftBigRightStack",
-        left: {
-          type: "image",
-          src: "/velora_calendar_mobile.png",
-          alt: "Calendar",
-        },
-        right: [
-          {
-            type: "image",
-            src: "/velora_client_details.png",
-            alt: "Client details",
-          },
-          {
-            type: "video",
-            src: "/velora_create_income.mov",
-            alt: "Sales & payments",
-          },
+        kind: "row",
+        items: [
+          img("/photo_hero.jpg", "Shots for Pizzeria Rosmarino, Shining Brows and Resmo Roasting", { ratio: 2.28 }),
         ],
       },
       {
-        kind: "textImage",
-        title: "Designed Like a Product, Not a Dashboard",
-        body: "Most SaaS dashboards look like spreadsheets. Velora reads like a product — typography, spacing, and motion all tuned for a calm, premium feel even when you're staring at it for eight hours a day.",
-        media: { type: "image", src: "/velora_products.png", alt: "Products" },
-      },
-      {
-        kind: "twoTopOneBottom",
-        top: [
-          {
-            type: "image",
-            src: "/velora_revenue.png",
-            alt: "Revenue",
-          },
-          {
-            type: "image",
-            src: "/velora_landing_page_section2.png",
-            alt: "Landing section 2",
-          },
+        kind: "row",
+        title: "Shining Brows",
+        items: [
+          img("/sb_photo_hand.jpg", "Hands holding a Shining Brows care cream jar"),
+          img("/sb_photo_jars.jpg", "Open Shining Brows jars in hard light"),
+          img("/sb_photo_stack.jpg", "Stacked Shining Brows jars"),
         ],
-        bottom: {
-          type: "video",
-          src: "/velora_create_appointment.mov",
-          alt: "Create appointment",
-        },
       },
       {
-        kind: "textImage",
-        title: "The Whole Salon in One Workspace",
-        body: "Appointments, client records with reward points, staff shifts, commission payroll, inventory and reporting. A shared WhatsApp and Instagram inbox, push reminders and public booking pages keep clients in the loop, and every salon gets its own role-based access.",
-        media: { type: "image", src: "/velora_sales_payments.png", alt: "Sales and payments" },
-      },
-      {
-        kind: "textImage",
-        title: "Payments in the Local Stack",
-        body: "Iyzico for Turkish card processing, Clerk for auth, Supabase for data and storage — chosen for the regional realities of the customer base, not because they're trendy.",
-        media: { type: "image", src: "/velora_products.png", alt: "Products" },
-        reversed: true,
-      },
-    ],
-  },
-  {
-    slug: "eymen-karadeniz-portfolio",
-    title: "Eymen Karadeniz Portfolio",
-    tagline: "A professional editorial portfolio.",
-    hero: { type: "image", src: "/eymen_hero.png", alt: "Eymen hero" },
-    date: "2026",
-    location: "Türkiye",
-    services: ["Web Design", "Three.js", "GSAP", "Framer Motion"],
-    website: "https://eymen-portfolio.vercel.app/",
-    intro:
-      "An editorial portfolio with a hand-animated 3D hero, smooth Lenis-driven scroll, and a typographic system.",
-    sections: [
-      {
-        kind: "fullscreen",
-        media: {
-          type: "video",
-          src: "/eymen_3d_hand_animation.mov",
-        },
-      },
-      {
-        kind: "twoTopOneBottom",
-        top: [
-          { type: "image", src: "/eymen_hero.png", alt: "Hero" },
-          { type: "image", src: "/eymen_section.png", alt: "Section" },
+        kind: "row",
+        title: "Resmo Roasting",
+        items: [
+          img("/resmo_drink.jpg", "Iced drink with a citrus slice"),
+          img("/resmo_spoon.jpg", "Hand holding a spoonful of cake"),
+          img("/resmo_cake.jpg", "Plated dish topped with greens"),
         ],
-        bottom: { type: "image", src: "/eymen_footer.png", alt: "Footer" },
       },
       {
-        kind: "textImage",
-        title: "3D as a Headline, Not a Gimmick",
-        body: "The 3D hand isn't decoration — it's the headline. Built with Three.js and choreographed in GSAP, it carries the same weight a serif drop cap would in print.",
-        media: {
-          type: "video",
-          src: "/eymen_3d_hand_animation.mov",
-          alt: "Section",
-        },
+        kind: "row",
+        title: "Pizzeria Rosmarino",
+        items: [
+          img("/rosmarino_dough.jpg", "Rows of pizza dough"),
+          img("/rosmarino_pizza.jpg", "Pizza on a sunlit table"),
+        ],
+      },
+      {
+        kind: "row",
+        title: "İlge's Beauty Center",
+        items: [
+          img("/ilges_1.jpg", "Beautician working under a ring lamp"),
+          img("/ilges_2.jpg", "Client during a facial mask treatment"),
+        ],
       },
     ],
   },
@@ -362,12 +250,13 @@ export const projects: Project[] = [
     slug: "social-media-growth",
     title: "Social Media Growth",
     tagline: "Organic growth at a scale most agencies promise but rarely ship.",
-    hero: {
-      type: "image",
-      src: "/ig_followers.png",
-      alt: "Instagram growth",
-      fit: "contain",
-    },
+    group: "Growth & creative",
+    tint: "#0b1014",
+    dark: true,
+    cover: [
+      img("/ig_views.png", "10.8 million Instagram views in 30 days", { frame: "blend" }),
+    ],
+    coverHover: img("/tiktok_followers.png", "TikTok profile with 49.4K followers"),
     date: "2024 — 2026",
     location: "Remote, US",
     services: ["Content Strategy", "Editorial Direction", "Growth"],
@@ -387,38 +276,100 @@ export const projects: Project[] = [
         ],
       },
       {
-        kind: "leftBigRightStack",
-        left: {
-          type: "image",
-          src: "/ig_followers.png",
-          alt: "Instagram followers",
-          fit: "contain",
-        },
-        right: [
+        kind: "highlights",
+        items: [
           {
-            type: "image",
-            src: "/ig_views.png",
-            alt: "Instagram views",
-            fit: "contain",
-          },
-          {
-            type: "image",
-            src: "/tiktok_most_watched.png",
-            alt: "TikTok most watched",
-            fit: "contain",
+            title: "Compounding Content, Not Algorithm Hacks",
+            body: "Growth came from a single bet: ship on-brand posts every day, and read the data weekly. No giveaways, no paid loops, no shady engagement pods — just rhythm and a strong visual system.",
+            media: img("/tiktok_followers.png", "TikTok profile with 49.4K followers", { frame: "screen", ratio: 1.22 }),
           },
         ],
       },
       {
-        kind: "textImage",
-        title: "Compounding Content, Not Algorithm Hacks",
-        body: "Growth came from a single bet: ship on-brand posts every day, and read the data weekly. No giveaways, no paid loops, no shady engagement pods — just rhythm and a strong visual system.",
-        media: {
-          type: "image",
-          src: "/tiktok_followers.png",
-          alt: "TikTok followers",
-          fit: "contain",
-        },
+        kind: "row",
+        items: [
+          img("/ig_followers.png", "Instagram profile", { frame: "screen", ratio: 1.3 }),
+          img("/ig_views.png", "10.8 million Instagram views in 30 days", { frame: "blend" }),
+          img("/tiktok_most_watched.png", "Most watched TikToks", { frame: "phone", ratio: 0.489 }),
+        ],
+      },
+    ],
+  },
+  {
+    slug: "velora",
+    title: "Velora",
+    tagline: "A SaaS platform for salons.",
+    group: "Products & websites",
+    tint: "#d6d1ff",
+    cover: [
+      img("/velora_home.png", "Velora dashboard", { frame: "bleed" }),
+    ],
+    coverHover: img("/velora_calendar_mobile.png", "Velora calendar on a phone", { frame: "phone" }),
+    date: "2026 — Present",
+    location: "Türkiye",
+    services: [
+      "Founder & Product Engineer",
+      "Next.js",
+      "FastAPI",
+      "Supabase",
+      "Payments",
+      "iOS & Android",
+    ],
+    website: "https://dashboard.veloraappy.com",
+    intro:
+      "A multi-tenant SaaS that replaces the messaging apps, paper notes and spreadsheets salon teams juggle every day. Multiple paying businesses use it. I design, build and maintain it solo, on the web, iOS and Android.",
+    sections: [
+      {
+        kind: "row",
+        items: [
+          img("/velora_home.png", "Velora dashboard"),
+        ],
+      },
+      {
+        kind: "highlights",
+        items: [
+          {
+            title: "The Whole Salon in One Workspace",
+            body: "Appointments, client records with reward points, staff shifts, commission payroll, inventory and reporting. A shared WhatsApp and Instagram inbox, push reminders and public booking pages keep clients in the loop, and every salon gets its own role-based access.",
+            media: img("/velora_sales_payments.png", "Sales and payments", { frame: "bleed" }),
+          },
+          {
+            title: "Designed Like a Product, Not a Dashboard",
+            body: "Most SaaS dashboards look like spreadsheets. Velora reads like a product — typography, spacing, and motion all tuned for a calm, premium feel even when you're staring at it for eight hours a day.",
+            media: img("/velora_products.png", "Inventory", { frame: "bleed" }),
+          },
+          {
+            title: "Payments in the Local Stack",
+            body: "Iyzico for Turkish card processing, Clerk for auth, Supabase for data and storage — chosen for the regional realities of the customer base, not because they're trendy.",
+            media: vid("/velora_create_income.mp4", "Recording a payment", { frame: "bleed" }),
+          },
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/velora_calendar_mobile.png", "Calendar on a phone", { frame: "phone" }),
+          img("/velora_landing_page_hero.png", "Velora landing page", { frame: "screen" }),
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          vid("/velora_create_appointment.mp4", "Creating an appointment"),
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/velora_calendar.png", "Calendar", { frame: "bleed" }),
+          img("/velora_revenue.png", "Revenue report", { frame: "bleed" }),
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/velora_client_details.png", "Client details"),
+        ],
       },
     ],
   },
@@ -426,7 +377,12 @@ export const projects: Project[] = [
     slug: "paid-ads",
     title: "Paid Ads",
     tagline: "Meta campaigns for e-commerce brands, salons and cafes.",
-    hero: { type: "image", src: "/becca_feed.jpg", alt: "Becca Beauty content grid", fit: "contain" },
+    group: "Growth & creative",
+    tint: "#e6d5c9",
+    cover: [
+      img("/becca_feed.jpg", "Becca Beauty content grid"),
+    ],
+    coverHover: img("/ads_roas.jpg", "Meta Ads overview showing a purchase ROAS of 9.62", { frame: "bleed", ratio: 1.93 }),
     date: "2023 — Present",
     location: "Remote",
     services: [
@@ -440,63 +396,123 @@ export const projects: Project[] = [
       "I plan, launch and optimize Meta campaigns, and I usually produce the creative too. For stores that means lower cost per purchase through A/B testing, lookalikes and retargeting. For salons and cafes it means booked appointments and nearby customers.",
     sections: [
       {
-        kind: "textImage",
-        title: "Measured Before It Scales",
-        body: "Conversion tracking comes first, with Meta Pixel and CAPI. Then I test audiences and creatives against each other and report weekly on ROAS, CPM, CTR and conversion rate, so budget follows what works.",
-        media: { type: "image", src: "/ads_roas.jpg", alt: "Meta Ads overview showing a purchase ROAS of 9.62", fit: "contain" },
+        kind: "row",
+        items: [
+          img("/ads_roas.jpg", "Meta Ads overview showing a purchase ROAS of 9.62", { frame: "screen", ratio: 1.93 }),
+        ],
       },
       {
-        kind: "textImage",
-        title: "Becca Beauty, End to End",
-        body: "I set up the brand's Meta business accounts from scratch, ran its ads, and planned and scheduled the content calendar. I also made the content, from photo and video shoots through to the final edit.",
-        media: { type: "image", src: "/becca_feed.jpg", alt: "Becca Beauty content grid", fit: "contain" },
-        reversed: true,
+        kind: "highlights",
+        items: [
+          {
+            title: "Measured Before It Scales",
+            body: "Conversion tracking comes first, with Meta Pixel and CAPI. Then I test audiences and creatives against each other and report weekly on ROAS, CPM, CTR and conversion rate, so budget follows what works.",
+            media: img("/ads_roas.jpg", "Meta Ads overview showing a purchase ROAS of 9.62", { frame: "bleed", ratio: 1.93 }),
+          },
+          {
+            title: "Becca Beauty, End to End",
+            body: "I set up the brand's Meta business accounts from scratch, ran its ads, and planned and scheduled the content calendar. I also made the content, from photo and video shoots through to the final edit.",
+            media: img("/becca_feed.jpg", "Becca Beauty content grid"),
+          },
+        ],
       },
     ],
   },
   {
-    slug: "photo-video",
-    title: "Photo & Video",
-    tagline: "Shoots and edits for beauty, food and coffee brands.",
-    hero: { type: "image", src: "/photo_hero.jpg", alt: "Shots for Pizzeria Rosmarino, Shining Brows and Resmo Roasting" },
-    date: "2023 — Present",
+    slug: "shining-brows-app",
+    title: "Shining Brows App",
+    tagline: "A mobile-first PWA for the academy ecosystem.",
+    group: "Products & websites",
+    tint: "#e3c98f",
+    cover: [
+      img("/sb_expert_app_home.png", "Expert home screen", { frame: "phone" }),
+      img("/sb_app_expert_feed.png", "Expert feed", { frame: "phone" }),
+    ],
+    coverHover: img("/sb_app_world.png", "Shining Brows World", { frame: "phone" }),
+    date: "2024 — Present",
     location: "Türkiye",
-    services: ["Photography", "Videography", "Editing & Color", "Short-form Reels", "Ad Creatives"],
+    services: ["Mobile-first PWA", "Flask", "JavaScript", "Supabase", "Twilio Video"],
+    website: "https://apps.apple.com/tr/app/shining-brows-expert-portal/id6758101995",
+    websiteLabel: "Visit App",
     intro:
-      "I plan and lead on-location shoots for products, menus, treatments and spaces, then edit and color-grade them into ad creatives and short-form Reels.",
+      "A mobile-first PWA built on Flask + vanilla JS that gives experts, students, and academy admins one shared surface — fast, offline-tolerant, and installable.",
     sections: [
       {
-        kind: "gallery",
-        title: "Shining Brows",
+        kind: "row",
         items: [
-          { type: "image", src: "/sb_photo_hand.jpg", alt: "Hands holding a Shining Brows care cream jar" },
-          { type: "image", src: "/sb_photo_jars.jpg", alt: "Open Shining Brows jars in hard light" },
-          { type: "image", src: "/sb_photo_stack.jpg", alt: "Stacked Shining Brows jars" },
+          img("/sb_expert_app_home.png", "Expert home screen", { frame: "phone" }),
+          img("/sb_app_expert_feed.png", "Expert feed", { frame: "phone" }),
         ],
       },
       {
-        kind: "gallery",
-        title: "Resmo Roasting",
+        kind: "highlights",
         items: [
-          { type: "image", src: "/resmo_drink.jpg", alt: "Iced drink with a citrus slice" },
-          { type: "image", src: "/resmo_spoon.jpg", alt: "Hand holding a spoonful of cake" },
-          { type: "image", src: "/resmo_cake.jpg", alt: "Plated dish topped with greens" },
+          {
+            title: "Live Workshops, Built In",
+            body: "Experts join live video workshops without leaving the app. I built the system on Twilio Video, with host and participant roles, live attendance tracking, webhook-driven rooms and Krisp noise cancellation. Internal dashboards manage content, media and access.",
+            media: img("/sb_app_media.png", "Media library", { frame: "phone" }),
+          },
+          {
+            title: "One App, Three Roles",
+            body: "Experts, students, and admins each get a different home — but the underlying surface is one PWA. Role-aware navigation, shared design tokens, and a tiny Flask backend keep everything moving at native speed.",
+            media: img("/sb_expert_app_home.png", "Expert home screen", { frame: "phone" }),
+          },
         ],
       },
       {
-        kind: "gallery",
-        title: "Pizzeria Rosmarino",
+        kind: "row",
         items: [
-          { type: "image", src: "/rosmarino_dough.jpg", alt: "Rows of pizza dough" },
-          { type: "image", src: "/rosmarino_pizza.jpg", alt: "Pizza on a sunlit table" },
+          img("/sb_app_products.png", "Products", { frame: "phone" }),
+          img("/sb_app_media.png", "Media library", { frame: "phone" }),
+          img("/sb_app_world.png", "Shining Brows World", { frame: "phone" }),
+        ],
+      },
+    ],
+  },
+  {
+    slug: "eymen-karadeniz-portfolio",
+    title: "Eymen Karadeniz Portfolio",
+    tagline: "A professional editorial portfolio.",
+    group: "Products & websites",
+    tint: "#0c0c0c",
+    dark: true,
+    cover: [
+      img("/eymen_hero.png", "Eymen Karadeniz homepage hero"),
+    ],
+    coverHover: img("/eymen_section.png", "Made to last, set in heavy type", { position: "0% 50%" }),
+    date: "2026",
+    location: "Türkiye",
+    services: ["Web Design", "Three.js", "GSAP", "Framer Motion"],
+    website: "https://eymen-portfolio.vercel.app/",
+    intro:
+      "An editorial portfolio with a hand-animated 3D hero, smooth Lenis-driven scroll, and a typographic system.",
+    sections: [
+      {
+        kind: "row",
+        items: [
+          vid("/eymen_3d_hand_animation.mp4", "Animated 3D hand"),
         ],
       },
       {
-        kind: "gallery",
-        title: "İlge's Beauty Center",
+        kind: "highlights",
         items: [
-          { type: "image", src: "/ilges_1.jpg", alt: "Beautician working under a ring lamp" },
-          { type: "image", src: "/ilges_2.jpg", alt: "Client during a facial mask treatment" },
+          {
+            title: "3D as a Headline, Not a Gimmick",
+            body: "The 3D hand isn't decoration — it's the headline. Built with Three.js and choreographed in GSAP, it carries the same weight a serif drop cap would in print.",
+            media: img("/eymen_hero.png", "Homepage hero"),
+          },
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/eymen_section.png", "Made to last section"),
+        ],
+      },
+      {
+        kind: "row",
+        items: [
+          img("/eymen_footer.png", "Footer with contact links"),
         ],
       },
     ],
@@ -505,13 +521,25 @@ export const projects: Project[] = [
     slug: "ai-workflows",
     title: "AI Workflows",
     tagline: "An operations layer that runs a one-person app like a team.",
-    hero: { type: "image", src: "/amble_slack_triage.jpg", alt: "Sentry crash alerts arriving in Amble's Slack" },
+    group: "Growth & creative",
+    tint: "#4a154b",
+    dark: true,
+    cover: [
+      img("/amble_slack_triage.jpg", "Sentry crash alerts arriving in Amble's Slack", { frame: "bleed", ratio: 2.02 }),
+    ],
+    coverHover: img("/amble_wins.jpg", "Amble's mascot celebrating small wins", { position: "58% 50%" }),
     date: "2026 — Present",
     location: "Remote",
     services: ["Claude", "Slack", "Sentry", "PostHog", "Gmail", "GitHub"],
     intro:
       "Amble has one person behind it, so I built the rest of the team. Claude connects Slack, Sentry, PostHog and Gmail, handles the routine work and leaves the decisions to me.",
     sections: [
+      {
+        kind: "row",
+        items: [
+          img("/amble_slack_triage.jpg", "The amble-triage channel in Slack", { frame: "screen", ratio: 2.02 }),
+        ],
+      },
       {
         kind: "facts",
         title: "What It Handles",
@@ -522,10 +550,14 @@ export const projects: Project[] = [
         ],
       },
       {
-        kind: "textImage",
-        title: "Automation With a Human in the Loop",
-        body: "Nothing reaches a customer without my approval. I use the same approach in marketing work, with n8n, the OpenAI API, webhooks and scheduled jobs taking care of the repetitive steps.",
-        media: { type: "image", src: "/amble_slack_triage.jpg", alt: "The amble-triage channel in Slack", fit: "contain" },
+        kind: "highlights",
+        items: [
+          {
+            title: "Automation With a Human in the Loop",
+            body: "Nothing reaches a customer without my approval. I use the same approach in marketing work, with n8n, the OpenAI API, webhooks and scheduled jobs taking care of the repetitive steps.",
+            media: img("/amble_slack_triage.jpg", "The amble-triage channel in Slack", { frame: "bleed", ratio: 2.02 }),
+          },
+        ],
       },
     ],
   },

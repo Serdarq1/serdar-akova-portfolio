@@ -1,229 +1,209 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
 import Link from "next/link";
-import type { Media, Project, Section } from "@/data/projects";
+import type { Project, Section } from "@/data/projects";
 import { projects } from "@/data/projects";
 import Footer from "./Footer";
+import MediaFrame from "./MediaFrame";
 
-const MediaEl = ({
-  media,
-  className,
-  priority,
-  sizes,
-  fit = "cover",
+const Arrow = ({ d, size = 14 }: { d: string; size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d={d} />
+  </svg>
+);
+const OUT = "M7 17L17 7M17 7H8M17 7V16";
+
+const PANEL = "rounded-[22px] md:rounded-[28px]";
+
+const SectionTitle = ({ children }: { children: string }) => (
+  <h2 className="font-instrument-serif text-center text-4xl md:text-6xl tracking-[-0.02em] leading-[1.05] pt-20 md:pt-32 pb-8 md:pb-12">
+    {children}
+  </h2>
+);
+
+const rowLayout: Record<number, { grid: string; card: string; sizes: string }> = {
+  1: { grid: "grid-cols-1", card: "", sizes: "100vw" },
+  2: {
+    grid: "grid-cols-1 sm:grid-cols-2",
+    card: "aspect-[4/5]",
+    sizes: "(min-width:640px) 50vw, 100vw",
+  },
+  3: {
+    grid: "grid-cols-1 sm:grid-cols-3",
+    card: "aspect-[3/4]",
+    sizes: "(min-width:640px) 33vw, 100vw",
+  },
+  4: {
+    grid: "grid-cols-2 lg:grid-cols-4",
+    card: "aspect-[9/16]",
+    sizes: "(min-width:1024px) 25vw, 50vw",
+  },
+};
+
+const Highlights = ({
+  items,
+  tint,
 }: {
-  media: Media;
-  className?: string;
-  priority?: boolean;
-  sizes?: string;
-  fit?: "cover" | "contain";
+  items: Extract<Section, { kind: "highlights" }>["items"];
+  tint: string;
 }) => {
-  const fitClass = fit === "contain" ? "object-contain" : "object-cover";
-  if (media.type === "video") {
-    return (
-      <video
-        src={media.src}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className={`absolute inset-0 w-full h-full ${fitClass} ${className ?? ""}`}
-      />
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [index, setIndex] = useState(0);
+
+  const go = (i: number) => {
+    const track = trackRef.current;
+    const card = track?.children[i] as HTMLElement | undefined;
+    if (!track || !card) return;
+    track.scrollTo({
+      left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2,
+      behavior: "smooth",
+    });
+  };
+
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    const cards = Array.from(track.children) as HTMLElement[];
+    setIndex(
+      cards.findIndex((c) => mid < c.offsetLeft + c.clientWidth + 10),
     );
-  }
+  };
+
+  const arrow =
+    "flex h-11 w-11 items-center justify-center rounded-full bg-black/8 text-black cursor-pointer transition-opacity disabled:opacity-30 disabled:cursor-default";
+
   return (
-    <Image
-      src={media.src}
-      alt={media.alt ?? ""}
-      fill
-      sizes={sizes ?? "100vw"}
-      className={`${fitClass} ${className ?? ""}`}
-      priority={priority}
-    />
+    <section className="project-section pb-20 md:pb-32" aria-label="Highlights">
+      <SectionTitle>Highlights</SectionTitle>
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        className="relative flex gap-2.5 md:gap-5 overflow-x-auto snap-x snap-mandatory px-[max(5vw,calc((100vw-1200px)/2))]"
+      >
+        {items.map((h) => (
+          <article
+            key={h.title}
+            className={`snap-center shrink-0 w-[90vw] max-w-[1200px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-[#fff] ${PANEL}`}
+          >
+            <div
+              className="relative overflow-hidden aspect-[4/3] md:aspect-auto md:min-h-[480px]"
+              style={{ background: tint }}
+            >
+              <MediaFrame media={[h.media]} sizes="(min-width:768px) 600px, 90vw" />
+            </div>
+            <div className="flex flex-col justify-center p-7 md:p-14">
+              <h3 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05]">
+                {h.title}
+              </h3>
+              <p className="mt-5 font-manrope text-base md:text-lg leading-relaxed tracking-tight text-black/70">
+                {h.body}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+      {items.length > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-5">
+          <button
+            type="button"
+            aria-label="Previous highlight"
+            className={arrow}
+            disabled={index <= 0}
+            onClick={() => go(index - 1)}
+          >
+            <Arrow d="M15 5l-7 7 7 7" size={18} />
+          </button>
+          <div className="flex gap-2" aria-hidden>
+            {items.map((h, i) => (
+              <span
+                key={h.title}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === index ? "w-6 bg-black" : "w-2 bg-black/20"
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Next highlight"
+            className={arrow}
+            disabled={index >= items.length - 1}
+            onClick={() => go(index + 1)}
+          >
+            <Arrow d="M9 5l7 7-7 7" size={18} />
+          </button>
+        </div>
+      )}
+    </section>
   );
 };
 
-const Card = ({
-  media,
-  className = "",
-  sizes,
-}: {
-  media: Media;
-  className?: string;
-  sizes?: string;
-}) => (
-  <div
-    className={`relative overflow-hidden rounded-2xl md:rounded-3xl bg-[#ece8df] ${className}`}
-  >
-    <MediaEl media={media} sizes={sizes} fit={media.fit ?? "cover"} />
-  </div>
-);
-
-const renderSection = (section: Section, i: number) => {
+const renderSection = (section: Section, i: number, tint: string) => {
   switch (section.kind) {
-    case "fullscreen":
+    case "row": {
+      const l = rowLayout[section.items.length];
       return (
-        <section
-          key={i}
-          className="project-section relative w-full h-[80vh] md:h-screen overflow-hidden bg-[#ece8df]"
-        >
-          <MediaEl
-            media={section.media}
-            sizes="100vw"
-            fit={section.media.fit ?? "cover"}
-          />
-        </section>
-      );
-
-    case "leftBigRightStack":
-      return (
-        <section
-          key={i}
-          className="project-section grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 px-4 md:px-12"
-        >
-          <Card
-            media={section.left}
-            className="h-[70vh] md:h-[98vh] w-102"
-            sizes="(min-width:768px) 50vw, 100vw"
-          />
-          <div className="grid grid-rows-2 gap-4 md:gap-6 h-[60vh] md:h-[85vh]">
-            <Card
-              media={section.right[0]}
-              sizes="(min-width:768px) 50vw, 100vw"
-            />
-            <Card
-              media={section.right[1]}
-              sizes="(min-width:768px) 50vw, 100vw"
-            />
-          </div>
-        </section>
-      );
-
-    case "fourGrid":
-      return (
-        <section
-          key={i}
-          className="project-section grid grid-cols-2 grid-rows-[2fr_1fr] gap-4 md:gap-6 px-4 md:px-12 h-[70vh] md:h-[90vh]"
-        >
-          <Card
-            media={section.items[0]}
-            className="row-span-2"
-            sizes="(min-width:768px) 50vw, 50vw"
-          />
-          <Card media={section.items[1]} sizes="(min-width:768px) 50vw, 50vw" />
-          <div className="grid grid-cols-2 gap-4 md:gap-6">
-            <Card
-              media={section.items[2]}
-              sizes="(min-width:768px) 25vw, 25vw"
-            />
-            <Card
-              media={section.items[3]}
-              sizes="(min-width:768px) 25vw, 25vw"
-            />
-          </div>
-        </section>
-      );
-
-    case "textImage":
-      return (
-        <section
-          key={i}
-          className={`project-section grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-center px-4 md:px-12 ${
-            section.reversed ? "md:[&>*:first-child]:order-2" : ""
-          }`}
-        >
-          <div className="max-w-xl">
-            <h3 className="project-text-title font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05] mb-6 text-black">
-              {section.title}
-            </h3>
-            <p className="project-text-body font-manrope text-base md:text-lg leading-relaxed text-black/70 tracking-tight">
-              {section.body}
-            </p>
-          </div>
-          <Card
-            media={section.media}
-            className="h-[55vh] md:h-[75vh]"
-            sizes="(min-width:768px) 50vw, 100vw"
-          />
-        </section>
-      );
-
-    case "gallery":
-      return (
-        <section key={i} className="project-section px-4 md:px-12">
-          {section.title && (
-            <h3 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05] mb-6 md:mb-8 text-black">
-              {section.title}
-            </h3>
-          )}
-          <div
-            className={`grid gap-4 md:gap-6 ${
-              section.items.length === 4
-                ? "grid-cols-2 lg:grid-cols-4"
-                : section.items.length === 3
-                  ? "grid-cols-1 sm:grid-cols-3"
-                  : "grid-cols-1 sm:grid-cols-2"
-            }`}
-          >
+        <section key={i} className={`px-2.5 ${i ? "project-section" : ""}`}>
+          {section.title && <SectionTitle>{section.title}</SectionTitle>}
+          <div className={`grid gap-2.5 ${l.grid}`}>
             {section.items.map((m) => (
-              <Card
+              <div
                 key={m.src}
-                media={m}
-                className={
-                  m.src.startsWith("/amble_") ? "aspect-[1206/2622]" : "aspect-[4/5]"
-                }
-                sizes="(min-width:640px) 50vw, 100vw"
-              />
+                className={`relative overflow-hidden ${PANEL} ${l.card}`}
+                style={{
+                  background: tint,
+                  aspectRatio:
+                    section.items.length === 1
+                      ? m.frame
+                        ? 1.6
+                        : (m.ratio ?? 1.6)
+                      : undefined,
+                }}
+              >
+                <MediaFrame media={[m]} sizes={l.sizes} eager={i === 0} />
+              </div>
             ))}
           </div>
         </section>
       );
+    }
+
+    case "highlights":
+      return <Highlights key={i} items={section.items} tint={tint} />;
 
     case "facts":
       return (
-        <section key={i} className="project-section px-4 md:px-12">
-          <h3 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05] mb-8 md:mb-12 text-black">
-            {section.title}
-          </h3>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 md:gap-y-14">
+        <section key={i} className="project-section px-2.5">
+          <SectionTitle>{section.title}</SectionTitle>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {section.items.map((f) => (
-              <div key={f.value} className="flex flex-col border-t border-black/15 pt-5">
-                <dt className="order-2 mt-3 max-w-xs font-manrope text-base leading-relaxed text-black/70 tracking-tight">
+              <div
+                key={f.value}
+                className={`flex flex-col justify-between gap-10 md:min-h-[300px] bg-[#fff] p-7 md:p-9 ${PANEL}`}
+              >
+                <dt className="order-2 max-w-xs font-manrope text-base md:text-lg leading-snug text-black/70 tracking-tight">
                   {f.label}
                 </dt>
-                <dd className="order-1 font-instrument-serif text-4xl md:text-6xl tracking-[-0.03em] leading-none text-black">
+                <dd className="order-1 font-instrument-serif text-5xl md:text-6xl tracking-[-0.03em] leading-none">
                   {f.value}
                 </dd>
               </div>
             ))}
           </dl>
-        </section>
-      );
-
-    case "twoTopOneBottom":
-      return (
-        <section key={i} className="project-section grid gap-4 md:gap-6 px-4 md:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <Card
-              media={section.top[0]}
-              className="h-[45vh] md:h-[55vh]"
-              sizes="(min-width:768px) 50vw, 100vw"
-            />
-            <Card
-              media={section.top[1]}
-              className="h-[45vh] md:h-[55vh]"
-              sizes="(min-width:768px) 50vw, 100vw"
-            />
-          </div>
-          <Card
-            media={section.bottom}
-            className="h-[55vh] md:h-[75vh]"
-            sizes="100vw"
-          />
         </section>
       );
   }
@@ -364,8 +344,8 @@ export default function ProjectPage({ project }: { project: Project }) {
           .forEach((section) => {
             gsap.from(section, {
               opacity: 0,
-              y: 60,
-              duration: 1.1,
+              y: 40,
+              duration: 0.9,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: section,
@@ -373,53 +353,6 @@ export default function ProjectPage({ project }: { project: Project }) {
               },
             });
           });
-
-        gsap.utils
-          .toArray<HTMLElement>(".project-text-title")
-          .forEach((el) => {
-            gsap.from(el, {
-              opacity: 0,
-              y: 40,
-              filter: "blur(10px)",
-              duration: 1.1,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 85%",
-              },
-            });
-          });
-
-        gsap.utils
-          .toArray<HTMLElement>(".project-text-body")
-          .forEach((el) => {
-            gsap.from(el, {
-              opacity: 0,
-              y: 20,
-              duration: 0.9,
-              delay: 0.15,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 85%",
-              },
-            });
-          });
-
-        const otherCards = gsap.utils.toArray<HTMLElement>(".other-project");
-        if (otherCards.length) {
-          gsap.from(otherCards, {
-            opacity: 0,
-            y: 50,
-            duration: 0.9,
-            stagger: 0.08,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: otherCards[0],
-              start: "top 85%",
-            },
-          });
-        }
 
         ScrollTrigger.refresh();
       });
@@ -473,158 +406,98 @@ export default function ProjectPage({ project }: { project: Project }) {
         </a>
       </div>
 
-      <section
-        ref={heroRef}
-        className="relative w-full h-[60vh] md:h-[70vh] mt-20 md:mt-24 overflow-hidden bg-[#ece8df]"
-        style={{ willChange: "transform" }}
-      >
-        <MediaEl
-          media={project.hero}
-          sizes="100vw"
-          priority
-          fit={project.hero.fit ?? "cover"}
-          className={project.hero.fit === "contain" ? "" : "object-top"}
-        />
-      </section>
-
-      <section
-        ref={headRef}
-        className="px-4 md:px-12 pt-10 md:pt-14 pb-12 md:pb-20 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start"
-      >
-        <div className="md:col-span-7 max-w-3xl">
-          <h1 className="reveal font-instrument-serif text-4xl md:text-7xl leading-[0.95] tracking-[-0.03em] text-black">
-            {project.title}
-          </h1>
-          <h2 className="reveal font-instrument-serif text-2xl md:text-4xl leading-tight tracking-[-0.02em] text-black/55 mt-4 md:mt-6">
-            {project.tagline}
-          </h2>
-          {project.intro && (
-            <p className="reveal font-manrope text-base md:text-lg leading-relaxed text-black/70 tracking-tight mt-8 max-w-2xl">
-              {project.intro}
+      <div ref={heroRef} className="px-2.5 pt-[78px] md:pt-[92px]">
+        <section
+          ref={headRef}
+          className={`${PANEL} ${project.dark ? "text-white" : "text-black"}`}
+          style={{ background: project.tint }}
+        >
+          <div className="flex min-h-[46vh] md:min-h-[54vh] flex-col items-center justify-center px-5 py-16 text-center">
+            <h1 className="reveal font-instrument-serif text-[clamp(3.25rem,10vw,10rem)] leading-[0.92] tracking-[-0.035em]">
+              {project.title}
+            </h1>
+            <p className="reveal mt-5 md:mt-7 max-w-2xl font-manrope text-lg md:text-2xl leading-snug tracking-tight opacity-75">
+              {project.tagline}
             </p>
-          )}
-        </div>
-
-        <div className="md:col-span-4 md:col-start-9 grid grid-cols-2 md:grid-cols-1 gap-y-8 gap-x-6 font-manrope text-sm">
-          <div className="reveal">
-            <p className="uppercase tracking-tight text-black/45 mb-2">Date</p>
-            <p className="text-black/85">{project.date}</p>
-          </div>
-          <div className="reveal">
-            <p className="uppercase tracking-tight text-black/45 mb-2">
-              Location
-            </p>
-            <p className="text-black/85">{project.location}</p>
-          </div>
-          <div className="reveal col-span-2 md:col-span-1">
-            <p className="uppercase tracking-tight text-black/45 mb-2">
-              Services
-            </p>
-            <ul className="space-y-1 text-black/85">
-              {project.services.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </div>
-          {project.website && (
-            <div className="reveal col-span-2 md:col-span-1">
+            {project.website && (
               <a
                 href={project.website}
                 target="_blank"
                 rel="noreferrer"
-                className="arrow-cursor-target inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 backdrop-blur-md px-5 py-3 text-black hover:bg-black hover:text-white transition-colors"
+                className={`reveal arrow-cursor-target mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 font-manrope text-[15px] font-medium tracking-tight ${
+                  project.dark ? "bg-white text-black" : "bg-black text-white"
+                }`}
               >
-                {project.websiteLabel ?? "Visit Website"}
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M7 17L17 7M17 7H8M17 7V16" />
-                </svg>
+                {project.websiteLabel ?? "Visit website"}
+                <Arrow d={OUT} />
               </a>
-            </div>
-          )}
-        </div>
-      </section>
+            )}
+          </div>
 
-      <div className="space-y-12 md:space-y-20 pb-32">
-        {project.sections.map((section, i) => renderSection(section, i))}
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-8 p-6 md:p-9 font-manrope text-base leading-relaxed tracking-tight">
+            <div className="reveal md:col-span-2">
+              <p className="text-sm opacity-60 mb-1.5">Date</p>
+              <p>{project.date}</p>
+            </div>
+            <div className="reveal md:col-span-2">
+              <p className="text-sm opacity-60 mb-1.5">Location</p>
+              <p>{project.location}</p>
+            </div>
+            <div className="reveal col-span-2 md:col-span-4">
+              <p className="text-sm opacity-60 mb-2">Services</p>
+              <ul className="flex flex-wrap gap-1.5 text-[15px]">
+                {project.services.map((sv) => (
+                  <li key={sv} className="rounded-full border border-current px-3.5 py-0.5">
+                    {sv}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {project.intro && (
+              <div className="reveal col-span-2 md:col-span-4">
+                <p className="text-sm opacity-60 mb-1.5">About</p>
+                <p>{project.intro}</p>
+              </div>
+            )}
+          </div>
+        </section>
       </div>
 
-      <section className="border-t border-black/5 px-4 md:px-12 pt-16 md:pt-24 pb-20 md:pb-28">
-        <div className="flex items-end justify-between mb-10 md:mb-14">
-          <h3 className="font-instrument-serif text-3xl md:text-5xl tracking-[-0.02em] leading-[1.05] text-black">
-            More Work
-          </h3>
-          <Link
-            href="/#all-work"
-            className="font-manrope uppercase tracking-tight text-xs md:text-sm text-black/70 hover:text-black inline-flex items-center gap-2"
-          >
-            All Projects
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M7 17L17 7M17 7H8M17 7V16" />
-            </svg>
-          </Link>
-        </div>
+      <div className="space-y-2.5 pt-2.5">
+        {project.sections.map((section, i) =>
+          renderSection(section, i, project.tint),
+        )}
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-7">
+      <section className="px-2.5 pb-20 md:pb-28">
+        <SectionTitle>More work</SectionTitle>
+        <ul className="border-b border-black/15">
           {projects
             .filter((p) => p.slug !== project.slug)
             .map((p) => (
-              <Link
-                key={p.slug}
-                href={`/work/${p.slug}`}
-                className="other-project group block relative overflow-hidden rounded-2xl md:rounded-3xl bg-[#ece8df] aspect-[4/5]"
-              >
-                <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.04]">
-                  <MediaEl
-                    media={p.hero}
-                    sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent pointer-events-none" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 md:p-7 flex items-end justify-between gap-4">
-                  <div>
-                    <p className="font-instrument-serif text-xl md:text-2xl tracking-[-0.02em] leading-tight text-white">
-                      {p.title}
-                    </p>
-                    <p className="font-manrope text-xs md:text-sm text-white/70 tracking-tight mt-1.5">
-                      {p.tagline}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white shrink-0 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M7 17L17 7M17 7H8M17 7V16" />
-                    </svg>
+              <li key={p.slug} className="border-t border-black/15">
+                <Link
+                  href={`/work/${p.slug}`}
+                  className="group relative grid grid-cols-[1fr_auto] md:grid-cols-12 items-baseline gap-x-6 gap-y-1 px-3 md:px-5 py-5 md:py-6 font-manrope tracking-tight transition-colors hover:bg-black/4"
+                >
+                  <span className="md:col-span-4 text-lg font-medium">{p.title}</span>
+                  <span className="order-3 col-span-2 md:order-none md:col-span-6 text-black/65">
+                    {p.tagline}
                   </span>
-                </div>
-              </Link>
+                  <span className="md:col-span-2 text-right text-sm md:text-base text-black/65">
+                    {p.date}
+                  </span>
+                  <span
+                    className="pointer-events-none absolute right-[18%] top-1/2 z-10 hidden md:block h-52 w-52 -translate-y-1/2 overflow-hidden rounded-[20px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                    style={{ background: p.tint }}
+                    aria-hidden
+                  >
+                    <MediaFrame media={p.cover} sizes="208px" />
+                  </span>
+                </Link>
+              </li>
             ))}
-        </div>
+        </ul>
       </section>
 
       <Footer />

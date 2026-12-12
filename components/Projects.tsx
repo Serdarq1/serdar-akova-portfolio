@@ -4,16 +4,11 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CursorTooltip from "./CursorTooltip";
-import Image from "next/image";
+import { ProjectTile } from "./MediaFrame";
+import { getProject } from "@/data/projects";
 import Link from "next/link";
 
-const Placeholder = ({ label, accent }: { label: string; accent: string }) => (
-  <div className="w-full h-full flex items-center justify-center" style={{ background: accent }}>
-    <span className="font-manrope text-xs uppercase tracking-tight text-black/40">
-      {label}
-    </span>
-  </div>
-);
+const featured = ["amble", "velora", "photo-video"].map((slug) => getProject(slug)!);
 
 export default function Projects() {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -65,49 +60,21 @@ export default function Projects() {
     >
       <div
         ref={sheetRef}
-        className="relative mx-auto w-screen min-h-screen bg-white p-8 md:p-14 flex items-center origin-center"
+        className="relative mx-auto w-screen min-h-screen bg-white p-2.5 md:p-3.5 flex items-center origin-center"
         style={{ willChange: "transform, border-radius" }}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 w-full">
-          <div className="project-card relative overflow-hidden rounded-3xl shadow-2xl shadow-black/10 h-[70vh] md:h-[80vh] cursor-pointer bg-[#f4f1ea]">
-            <Link href="/work/amble">
-              <Image
-              src="/amble_day.jpg"
-              alt="Amble, an iPhone and Apple Watch app"
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover object-top"
-              priority
-            />
+        <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 gap-2.5 md:gap-3.5 w-full md:h-[86vh]">
+          {featured.map((p, i) => (
+            <Link
+              key={p.slug}
+              href={`/work/${p.slug}`}
+              className={`project-card group block cursor-pointer aspect-square md:aspect-auto ${
+                i === 0 ? "md:row-span-2" : ""
+              }`}
+            >
+              <ProjectTile project={p} sizes="(min-width: 768px) 50vw, 100vw" />
             </Link>
-          </div>
-
-          <div className="flex flex-col gap-6 md:gap-8 h-[70vh] md:h-[80vh]">
-            <div className="project-card relative overflow-hidden rounded-3xl shadow-2xl shadow-black/10 flex-1 cursor-pointer">
-              <Link href="/work/velora">
-                <Image
-                src="/velora_calendar.png"
-                alt="Velora"
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover object-top"
-                priority
-              />
-              </Link>
-            </div>
-            <div className="project-card relative overflow-hidden rounded-3xl shadow-2xl shadow-black/10 flex-1 cursor-pointer">
-              <Link href="/work/photo-video">
-                <Image
-                src="/photo_hero.jpg"
-                alt="Photo and video work"
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover object-top"
-                priority
-              />
-              </Link>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
