@@ -117,7 +117,7 @@ export default function MediaFrame({
           className="absolute left-[9%] top-[14%] h-[90%] overflow-hidden rounded-tl-xl md:rounded-tl-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)]"
           style={{ aspectRatio: first.ratio ?? 1.6 }}
         >
-          <Fill media={first} sizes="(min-width:768px) 80vw, 160vw" eager={eager} />
+          <Fill media={first} sizes="(min-width:768px) 80vw, 120vw" eager={eager} />
         </div>
       );
 

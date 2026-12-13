@@ -145,6 +145,7 @@ export default function Hero() {
           strokeLinecap="round"
           strokeLinejoin="round"
           filter="url(#hero-spline-soft)"
+          className="hidden md:block"
           transform="translate(8, 22)"
         />
         <path

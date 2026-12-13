@@ -20,6 +20,9 @@ export default function Projects() {
     if (!root || !sheet) return;
 
     let ctx: gsap.Context | null = null;
+    // Scaling this whole section on scroll is too heavy for phones.
+    if (!(window.matchMedia("(min-width: 768px) and (hover: hover)").matches)) return;
+
     const id = window.setTimeout(() => {
       ctx = gsap.context(() => {
         const tl = gsap.timeline({

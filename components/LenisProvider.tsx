@@ -54,7 +54,12 @@ export default function LenisProvider({
       window.addEventListener("load", refresh);
     }
 
-    const ro = new ResizeObserver(() => ScrollTrigger.refresh());
+    // Every image that loads resizes the page; recalculate once they settle.
+    let roId = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(roId);
+      roId = window.setTimeout(refresh, 200);
+    });
     ro.observe(document.body);
 
     return () => {
@@ -62,6 +67,7 @@ export default function LenisProvider({
       window.removeEventListener("load", refresh);
       document.removeEventListener("click", onAnchorClick);
       ro.disconnect();
+      window.clearTimeout(roId);
       gsap.ticker.remove(raf);
       lenis.destroy();
       delete (window as unknown as { __lenis?: Lenis }).__lenis;

@@ -372,7 +372,7 @@ export default function ProjectPage({ project }: { project: Project }) {
         aria-hidden
       />
 
-      <div className="fixed top-0 left-0 w-full z-50 px-5 sm:px-8 md:px-12 py-5 md:py-6 flex items-center justify-between font-manrope text-[0.78rem] tracking-tight backdrop-blur-xl bg-[#f4f1ea]/40 border-b border-black/5">
+      <div className="fixed top-0 left-0 w-full z-50 px-5 sm:px-8 md:px-12 py-5 md:py-6 flex items-center justify-between font-manrope text-[0.78rem] tracking-tight bg-[#f4f1ea]/95 md:bg-[#f4f1ea]/40 md:backdrop-blur-xl border-b border-black/5">
         <Link
           href="/#all-work"
           className="group inline-flex items-center gap-2 uppercase tracking-tight text-black"

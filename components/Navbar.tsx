@@ -78,7 +78,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 w-full z-50 px-5 sm:px-8 md:px-12 py-4 md:py-6 flex items-center justify-between font-manrope text-[0.72rem] sm:text-[0.78rem] tracking-tight backdrop-blur-xl bg-white/30 border-b border-black/5">
+      <header className="fixed top-0 left-0 w-full z-50 px-5 sm:px-8 md:px-12 py-4 md:py-6 flex items-center justify-between font-manrope text-[0.72rem] sm:text-[0.78rem] tracking-tight bg-white/90 md:bg-white/30 md:backdrop-blur-xl border-b border-black/5">
         <a
           href="#top"
           className="uppercase font-instrument-serif text-[0.95rem] tracking-tight font-medium text-black"
@@ -114,7 +114,7 @@ export default function Navbar() {
           <span
             ref={bgRef}
             aria-hidden
-            className="absolute inset-0 rounded-full backdrop-blur-md"
+            className="absolute inset-0 rounded-full md:backdrop-blur-md"
           />
           <span ref={textRef} className="relative z-10">
             Contact

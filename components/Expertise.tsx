@@ -65,10 +65,12 @@ export default function Expertise() {
       ctx = gsap.context(() => {
         const totalScroll = () => track.scrollWidth - window.innerWidth;
 
-        gsap.set(track, { filter: "blur(18px)", opacity: 0.55 });
+        // Blur on a strip this wide is too heavy for phones; they get the fade only.
+        const blur = window.matchMedia("(min-width: 768px) and (hover: hover)").matches;
+        gsap.set(track, { filter: blur ? "blur(18px)" : "none", opacity: 0.55 });
 
         gsap.to(track, {
-          filter: "blur(0px)",
+          ...(blur && { filter: "blur(0px)" }),
           opacity: 1,
           ease: "none",
           scrollTrigger: {

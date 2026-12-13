@@ -28,12 +28,13 @@ export default function AllWork() {
     let ctx: gsap.Context | null = null;
     const startId = window.setTimeout(() => {
     ctx = gsap.context(() => {
+      const blur = window.matchMedia("(min-width: 768px) and (hover: hover)").matches; // blur is too heavy for phones
       gsap.fromTo(
         headline,
-        { y: 220, filter: "blur(22px)", opacity: 0.25 },
+        { y: 220, opacity: 0.25, ...(blur && { filter: "blur(22px)" }) },
         {
           y: 0,
-          filter: "blur(0px)",
+          ...(blur && { filter: "blur(0px)" }),
           opacity: 1,
           ease: "none",
           scrollTrigger: {
